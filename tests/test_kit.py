@@ -244,6 +244,15 @@ class CoreTests(unittest.TestCase):
         vk_core.splat_points(img, [10.5, 30.25, -5, 70], [20.5, 10.75, 3, 3], 1.0, (1, 0.5, 0.25), sigma=0)
         self.assertAlmostEqual(float(img[..., 0].sum()), 2.0, places=4)   # off-frame points dropped, flux kept
         self.assertAlmostEqual(float(img[20, 10, 0]), 0.25, places=4)
+        # per-point colours (N, 3): each point keeps its own tint, same result as one splat per colour
+        a = np.zeros((40, 60, 3), np.float32)
+        vk_core.splat_points(a, [10.5, 30.25], [20.5, 10.75], [1.0, 2.0], np.array([[1, 0, 0], [0, 0, 1]]), sigma=0.8)
+        b = np.zeros((40, 60, 3), np.float32)
+        vk_core.splat_points(b, [10.5], [20.5], 1.0, (1, 0, 0), sigma=0.8)
+        vk_core.splat_points(b, [30.25], [10.75], 2.0, (0, 0, 1), sigma=0.8)
+        self.assertTrue(np.allclose(a, b, atol=1e-5))
+        self.assertAlmostEqual(float(a[..., 2].sum()), 2.0, places=3)
+        self.assertEqual(float(a[..., 1].sum()), 0.0)
 
     def test_persist_surface_survives_keep_clear(self):
         import vk_core as v

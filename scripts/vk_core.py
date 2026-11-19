@@ -202,10 +202,21 @@ def paint_img(ctx, surf, x=0, y=0, alpha=1.0, scale=1.0):
 def splat_points(img, xs, ys, flux, col=(1.0, 1.0, 1.0), sigma=0.8):
     """add many point lights (stars, sparks, particles) to a float HxWx3 image in place: sub-pixel bilinear deposit
     (no 1 px jitter when they drift slowly) then a Gaussian blur of `sigma` px for a round core. flux: scalar or
-    per-point array. Thousands of points cost about one blur - far cheaper than one cairo arc each."""
+    per-point array. col: one RGB triple, or an (N, 3) array of per-point colours (costs three deposits).
+    Thousands of points cost about one blur - far cheaper than one cairo arc each."""
     h, w = img.shape[:2]
     xs, ys = np.asarray(xs, np.float64), np.asarray(ys, np.float64)
     f = np.broadcast_to(np.asarray(flux, np.float32), xs.shape)
+    col = np.asarray(col, np.float32)
+    if col.ndim == 2:
+        # per-point colours (N, 3): one deposit per channel, same positions and blur
+        x0, y0 = np.floor(xs).astype(int), np.floor(ys).astype(int)
+        ok = (x0 >= 0) & (y0 >= 0) & (x0 < w - 1) & (y0 < h - 1)
+        for ch in range(3):
+            sub = np.zeros((h, w, 1), np.float32)
+            splat_points(sub, xs[ok], ys[ok], f[ok] * col[ok, ch], (1.0,), sigma)
+            img[..., ch] += sub[..., 0]
+        return img
     x0, y0 = np.floor(xs).astype(int), np.floor(ys).astype(int)
     ok = (x0 >= 0) & (y0 >= 0) & (x0 < w - 1) & (y0 < h - 1)
     x0, y0, f = x0[ok], y0[ok], f[ok]
