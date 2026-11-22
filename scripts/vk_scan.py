@@ -3,6 +3,8 @@
   python vk_scan.py levels out/final.mp4          mean luma per second (accidental black-outs / white-outs)
   python vk_scan.py sheet out/final.mp4 0,1,17,64 [out/final_sheet.png]   small contact sheet of the deliverable
   python vk_scan.py whine out/sfx.wav [--fmin 2500 --secs 3]     sustained high narrowband tones (shrill whistles)
+  python vk_scan.py ring out/sfx.wav [--fmin 400 --secs 0.8 --floor 40]   held pitches above fmin (bell / chime tails,
+                                                  choir and pad drones) that whine misses below 2.5 kHz
 Large 'maxdiff' alone is normal at hard cuts and flashes; investigate 'spikes' and 'blocks'.
 """
 import subprocess, sys
@@ -94,6 +96,46 @@ def whine(f, fmin=2500.0, secs=3, share=0.05):
     return runs
 
 
+def ring(f, fmin=400.0, secs=0.8, floor=40.0, prom=12.0):
+    """track the strongest narrow peak above fmin in ~46 ms frames; report runs where it stays on the same pitch
+    (within 1 FFT bin) for >= secs. A frame counts only if the peak stands prom dB above that frame's median
+    spectrum (above fmin) AND is within floor dB of the loudest peak in the file - inaudible residues of low-passed
+    drones (-60 dBFS and below) are ignored. Catches bell / marimba / chime tails with long reverb and choir or
+    pad drones in the 400-2500 Hz range, which whine() (>= 2.5 kHz, >= 3 s) does not look at."""
+    p = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f, '-ac', '1', '-ar', '44100', '-f', 'f32le', '-'],
+                       capture_output=True)
+    x = np.frombuffer(p.stdout, np.float32).astype(np.float64)
+    N = 2048
+    fr = np.fft.rfftfreq(N, 1 / 44100)
+    lo = int(np.searchsorted(fr, fmin))
+    nfr = max(0, (len(x) - N) // N)
+    win = np.hanning(N)
+    pk, pb = np.zeros(nfr), np.zeros(nfr, int)
+    med = np.zeros(nfr)
+    for k in range(nfr):
+        s = 20 * np.log10(np.abs(np.fft.rfft(x[k * N:(k + 1) * N] * win))[lo:] + 1e-12)
+        i = int(np.argmax(s))
+        pk[k], pb[k], med[k] = s[i], lo + i, np.median(s)
+    top = pk.max() if nfr else 0.0
+    ok = (pk - med > prom) & (pk > top - floor)
+    runs, k = [], 0
+    while k < nfr:
+        if not ok[k]:
+            k += 1
+            continue
+        j = k
+        while j + 1 < nfr and ok[j + 1] and abs(pb[j + 1] - pb[j]) <= 1:
+            j += 1
+        dur = (j - k + 1) * N / 44100
+        if dur >= secs:
+            runs.append((k * N / 44100, dur, float(fr[pb[k:j + 1]].mean())))
+        k = j + 1
+    for t0, d, hz in runs:
+        print(f'RING {t0:.1f}s  {d:.2f}s  ~{hz:.0f} Hz')
+    print('HELD PITCHES:', len(runs))
+    return runs
+
+
 def sheet(f, ts, out):
     from PIL import Image
     ims = []
@@ -117,6 +159,10 @@ if __name__ == '__main__':
         a = sys.argv[2:]
         kw = {k[2:]: float(v) for k, v in zip(a[1::2], a[2::2])}
         whine(a[0], kw.get('fmin', 2500.0), int(kw.get('secs', 3)))
+    elif c == 'ring':
+        a = sys.argv[2:]
+        kw = {k[2:]: float(v) for k, v in zip(a[1::2], a[2::2])}
+        ring(a[0], kw.get('fmin', 400.0), kw.get('secs', 0.8), kw.get('floor', 40.0))
     elif c == 'sheet':
         sheet(sys.argv[2], [float(x) for x in sys.argv[3].split(',')],
               sys.argv[4] if len(sys.argv) > 4 else 'out/final_sheet.png')

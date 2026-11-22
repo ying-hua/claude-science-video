@@ -501,6 +501,29 @@ class WarpAndWhineTests(unittest.TestCase):
         self.assertEqual(r2, [])
 
 
+    def test_ring_flags_a_bell_tail_not_quiet_drone_or_clicks(self):
+        if not has_ffmpeg():
+            self.skipTest('ffmpeg missing')
+        import vk_scan
+        from scipy.io import wavfile
+        sr = 44100
+        d = tempfile.mkdtemp()
+        t = np.arange(6 * sr) / sr
+        x = 0.01 * np.random.default_rng(1).standard_normal(len(t))
+        x[sr:3 * sr] += 0.4 * np.sin(2 * np.pi * 780 * t[sr:3 * sr]) * np.exp(-t[:2 * sr] * 0.8)   # long tail
+        x[4 * sr:] += 1e-4 * np.sin(2 * np.pi * 900 * t[4 * sr:])                                   # inaudible
+        for k in range(30):
+            i = int((0.1 + k * 0.19) * sr)
+            x[i:i + 200] += 0.5 * np.random.default_rng(k).standard_normal(200) * np.exp(-np.arange(200) / 40)
+        wavfile.write(os.path.join(d, 'r.wav'), sr, (np.clip(x, -1, 1) * 32767).astype(np.int16))
+        with contextlib.redirect_stdout(io.StringIO()):
+            r = vk_scan.ring(os.path.join(d, 'r.wav'))
+        self.assertEqual(len(r), 1)
+        self.assertAlmostEqual(r[0][0], 1.0, delta=0.1)
+        self.assertGreater(r[0][1], 1.5)
+        self.assertAlmostEqual(r[0][2], 780, delta=25)
+
+
 class SphereFitTests(unittest.TestCase):
     def test_fit_rotation_recovers_known_rotation(self):
         import vk_core as C

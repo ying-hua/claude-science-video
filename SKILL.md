@@ -46,6 +46,7 @@ compatibility: "Requires Python 3.9+ with numpy, scipy, pycairo, opencv-python (
 **5. 质检与压制**
 - `python vk_scan.py spikes out/chunks/*.mp4`：报告闪帧、NaN 黑块等可疑帧。
 - `python vk_scan.py whine <音效总线.wav>`：查持续的刺耳高音（单独导出音效/配乐总线来查，外部歌曲本身可能触发）。
+- `python vk_scan.py ring <音效总线.wav>`：查 400 Hz 以上同一音高持续 0.8 秒以上的拖长音（钟声、马林巴的长尾和混响、合唱/铺底嗡鸣），只算比全片最响处低 40 dB 以内的，听不见的残余不报。
 - `python vk_scan.py levels out/soundtrack.wav`：音频逐秒 RMS/峰值（dBFS），并列出比最响处低 30 dB 以上的秒；传视频文件则给出逐秒平均亮度。
 - `python vk_finalize.py --out out/<name>.mp4`：loudnorm −14 LUFS + 两遍 x264，压到 `--mb` 指定大小。
 - `python vk_scan.py sheet <成片> 5,40,90 [out.png]`：从成片指定时刻抽帧拼图。
@@ -64,7 +65,7 @@ compatibility: "Requires Python 3.9+ with numpy, scipy, pycairo, opencv-python (
 | `vk_render.py` | `sheet` 联系表 · `render` 并行可续渲分段（`--from/--to` 只重渲某个时间段）· `concat` |
 | `vk_audio.py` | 约 35 种音效；乐器 `fm_bell`、`pluck`（Karplus-Strong，音高有几音分误差）、`pluck_exact` / `organ` / `additive`（加法合成，音高精确，适合音程、拍音演示）、`square`/`tri`（无混叠的芯片音乐方波、三角波）、`choir`（共振峰元音合唱垫）、`supersaw`、`pad`、`kick/snare/hat`、`marimba`、`epiano`、`sub`；`reverb`、`echo`、`pingpong`、`Bus`、`render_cues`、`click_rain`（一个事件一声）、`sparkle(lo=, hi=)`（闪光点缀，可压到 2.6 kHz 以下更柔和）、`fade_io`（持续性音效两端的正弦淡入淡出）、`load_bgm`（`offset=` 跳过开头若干秒，把 BGM 的段落挪到想要的画面下）、`automate`（按时间段写音量自动化，如某句台词处把音乐压低 13 dB 再拉回）、`duck`、`level`（慢速电平拉平，缩小安静段与高潮的差距）、`movavg`、`master` |
 | `vk_bgm.py` | BGM 结构分析：速度、逐秒电平、HITS / QUIET / SILENCES、`key_of` 调式估计（Krumhansl 音级轮廓，给出五声音阶 MIDI 音符） |
-| `vk_scan.py` | `spikes`（闪帧、NaN 黑块）、`levels`（音频 dBFS / 视频亮度）、`whine`（持续数秒、频率不变的 2.5 kHz 以上窄带尖音）、成片抽帧 `sheet` |
+| `vk_scan.py` | `spikes`（闪帧、NaN 黑块）、`levels`（音频 dBFS / 视频亮度）、`whine`（持续数秒、频率不变的 2.5 kHz 以上窄带尖音）、`ring`（400 Hz 以上同一音高拖 0.8 秒以上的长尾 / 嗡鸣）、成片抽帧 `sheet` |
 | `vk_spectral.py` | 光与色觉数学（300–730 nm，含紫外）：`wavelength_rgb` 画彩虹/光谱用的波长→sRGB，CIE 1931 配色函数解析拟合 `cmf`、日光 `daylight`、反射光谱→XYZ→sRGB（`spectrum_xyz`/`xyz_to_linear`/`linear_to_srgb`），Govardovskii 视蛋白模板 `opsin(λmax)` 和 `catches`（任意动物感光细胞的量子捕获，白点归一），`simulate_dichromat`（红/绿色盲模拟），`g`/`sig` 搭反射光谱 |
 | `vk_finalize.py` | loudnorm 响度标准化 + 两遍 x264，压到 `--mb` 指定的大小 |
 
