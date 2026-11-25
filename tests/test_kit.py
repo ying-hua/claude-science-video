@@ -581,6 +581,18 @@ class LateTextAndHeartbeatTests(unittest.TestCase):
         self.assertGreater(X[f > 150].sum() / X.sum(), 0.15)
 
 
+class FiltTests(unittest.TestCase):
+    def test_stereo_filtered_per_channel_along_time(self):
+        import vk_audio as A
+        r = np.random.default_rng(0)
+        mono = r.standard_normal(A.SR)
+        st = np.stack([mono, mono * 0.5], 1)
+        y = A.filt(st, 'low', 500, 4)
+        self.assertEqual(y.shape, st.shape)
+        np.testing.assert_allclose(y[:, 0], A.filt(mono, 'low', 500, 4), atol=1e-9)
+        np.testing.assert_allclose(y[:, 1], 0.5 * y[:, 0], atol=1e-9)
+
+
 class FitViewTests(unittest.TestCase):
     def test_box_lands_above_caption_band(self):
         import vk_core as V

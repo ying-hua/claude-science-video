@@ -61,7 +61,9 @@ def sweep(f0, f1, d, curve='exp'):
 
 
 def filt(x, kind, f, order=2):
-    return sosfilt(butter(order, f, kind, fs=SR, output='sos'), x)
+    """Butterworth filter along time (axis 0): works on mono (N,) and stereo (N, 2) buffers alike.
+    (sosfilt's default axis=-1 would filter ACROSS the two channels of a stereo bus.)"""
+    return sosfilt(butter(order, f, kind, fs=SR, output='sos'), x, axis=0)
 
 
 def fade_io(x, a=0.3, r=0.6):
