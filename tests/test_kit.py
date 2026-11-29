@@ -605,6 +605,27 @@ class FitViewTests(unittest.TestCase):
         self.assertAlmostEqual((sx(-300) + sx(500)) / 2, V.W / 2, places=4)
 
 
+class SansLatinTests(unittest.TestCase):
+    def test_sans_text_uses_sans_latin_font(self):
+        import glob
+        import vk_core as V
+        sans = [f for f in glob.glob('C:/Windows/Fonts/*') if os.path.basename(f).lower() in
+                ('arialbd.ttf', 'notosans-bold.ttf', 'dejavusans-bold.ttf')] +             glob.glob('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf')
+        if not sans:
+            self.skipTest('no latin sans font')
+        old = (V.FONT_LAT_SANS, V.FONT_LAT2_SANS)
+        try:
+            V.set_fonts(lat_sans=sans[0])
+            self.assertEqual(V._font_choice('4', 40, 600, True)[0], sans[0])
+            self.assertNotEqual(V._font_choice('4', 40, 600, False)[0], sans[0])
+            self.assertNotEqual(V._font_choice('字', 40, 600, True)[0], sans[0])
+        finally:
+            V.FONT_LAT_SANS, V.FONT_LAT2_SANS = old
+            V._font.cache_clear()
+            V._font_choice.cache_clear()
+            V.glyph.cache_clear()
+
+
 class GLTests(unittest.TestCase):
     def test_gl_render_and_nan_guard(self):
         try:

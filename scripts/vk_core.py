@@ -683,13 +683,17 @@ FONT_CJK_SANS = 'C:/Windows/Fonts/NotoSansSC-VF.ttf'
 FONT_LAT = 'C:/Windows/Fonts/georgiab.ttf'             # latin/digits when weight >= 700
 FONT_LAT2 = 'C:/Windows/Fonts/georgia.ttf'             # latin/digits when weight < 700
 LAT_SCALE = 1.0
+FONT_LAT_SANS = None                                   # latin for sans=True text (weight >= 600)
+FONT_LAT2_SANS = None                                  # latin for sans=True text (weight < 600)
 
 
-def set_fonts(cjk=None, cjk_sans=None, lat=None, lat2=None, lat_scale=None):
-    """pick a type pairing per project (e.g. Rockwell for western, Bahnschrift for tech, Georgia for classic)"""
+def set_fonts(cjk=None, cjk_sans=None, lat=None, lat2=None, lat_scale=None, lat_sans=None, lat2_sans=None):
+    """pick a type pairing per project (e.g. Rockwell for western, Bahnschrift for tech, Georgia for classic).
+    lat_sans / lat2_sans: latin fonts for sans=True text (bold from weight 600 / regular below). Without them sans
+    text mixes sans CJK with the serif latin font (digits in a sans caption come out serif)."""
     g = globals()
     for k, v in (('FONT_CJK', cjk), ('FONT_CJK_SANS', cjk_sans), ('FONT_LAT', lat), ('FONT_LAT2', lat2),
-                 ('LAT_SCALE', lat_scale)):
+                 ('LAT_SCALE', lat_scale), ('FONT_LAT_SANS', lat_sans), ('FONT_LAT2_SANS', lat2_sans)):
         if v is not None:
             g[k] = v
     _font.cache_clear()
@@ -757,11 +761,19 @@ SYMBOL_FALLBACK = ['C:/Windows/Fonts/seguisym.ttf', 'C:/Windows/Fonts/cambria.tt
                    '/System/Library/Fonts/Supplemental/Arial Unicode.ttf']
 
 
+def _lat_path(weight, sans):
+    if sans and (FONT_LAT_SANS or FONT_LAT2_SANS):
+        if weight >= 600:
+            return FONT_LAT_SANS or FONT_LAT2_SANS
+        return FONT_LAT2_SANS or FONT_LAT_SANS
+    return FONT_LAT if weight >= 700 else FONT_LAT2
+
+
 @functools.lru_cache(8192)
 def _font_choice(ch, size, weight, sans, font=None):
     """(path, size, weight) of the first font in the chain that really has ch: font override -> latin/CJK default
     (script order) -> the other default -> SYMBOL_FALLBACK. None if nothing has it."""
-    lat = (FONT_LAT if weight >= 700 else FONT_LAT2, size * LAT_SCALE, 0)
+    lat = (_lat_path(weight, sans), size * LAT_SCALE, 0)
     cjk = (FONT_CJK_SANS if sans else FONT_CJK, size, weight)
     order = [lat, cjk] if (ord(ch) < 0x2000 and ch not in '·×—…') else [cjk, lat]
     if font:
@@ -782,7 +794,7 @@ def _font_for(ch, size, weight, sans, font=None):
         if font:
             return _font(font, size, weight)
         if ord(ch) < 0x2000 and ch not in '·×—…':
-            return _font(FONT_LAT if weight >= 700 else FONT_LAT2, size * LAT_SCALE, 0)
+            return _font(_lat_path(weight, sans), size * LAT_SCALE, 0)
         return _font(FONT_CJK_SANS if sans else FONT_CJK, size, weight)
     return _font(*c)
 
