@@ -248,6 +248,24 @@ def fbm(h, w, seed=0, octaves=6, base=4, persist=0.55):
     return out / tot
 
 
+def tile_noise(h, w=None, beta=2.0, seed=0):
+    """spectral (1/f^beta) noise that wraps in BOTH x and y, zero mean / unit std, float32 (h, w).
+    beta ~1 = grainy, ~2 = cloudy, ~2.6 = smooth swells. Made in the Fourier domain, so it is periodic by
+    construction: use it for textures sampled with BORDER_WRAP / % size on scrolling or ray-cast planes (sea floor,
+    rock walls, caustics as (1 - |n|) ** 6). Plain fbm leaves seams there, pnoise only wraps in x."""
+    w = w or h
+    rng = np.random.default_rng(seed)
+    fx = np.fft.fftfreq(w)[None, :]
+    fy = np.fft.fftfreq(h)[:, None]
+    f = np.sqrt(fx * fx + fy * fy)
+    f[0, 0] = 1.0
+    amp = f ** (-beta / 2 - 0.5)
+    amp[0, 0] = 0.0
+    x = np.real(np.fft.ifft2(amp * (rng.standard_normal((h, w)) + 1j * rng.standard_normal((h, w))))).astype(np.float32)
+    x -= x.mean()
+    return x / (x.std() + 1e-6)
+
+
 def pnoise(h, w, seed=0, octaves=5, base=4, persist=0.55):
     """fbm that tiles in x (left edge continues the right edge), normalised to 0..1. Use it for equirect (lon x lat)
     textures wrapped on a sphere - plain fbm leaves a visible seam at lon = +-180. Detail still pinches toward the

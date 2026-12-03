@@ -58,6 +58,21 @@ class CoreTests(unittest.TestCase):
         b = V.lattice_dots(200, 20, 0.004, 0.0, 500.0, 0.02)       # camera moved 2 px right -> dots move 2 px left
         self.assertLess(np.abs(a[:, 2:] - b[:, :-2]).max(), 1e-4)
 
+    def test_tile_noise_wraps_both_axes(self):
+        import vk_core as V
+        n = V.tile_noise(96, 160, beta=2.0, seed=4)
+        self.assertEqual(n.shape, (96, 160))
+        self.assertAlmostEqual(float(n.mean()), 0.0, places=4)
+        self.assertAlmostEqual(float(n.std()), 1.0, places=3)
+        inner_x = np.abs(np.diff(n, axis=1)).mean()
+        seam_x = np.abs(n[:, 0] - n[:, -1]).mean()
+        inner_y = np.abs(np.diff(n, axis=0)).mean()
+        seam_y = np.abs(n[0] - n[-1]).mean()
+        self.assertLess(seam_x, inner_x * 1.6)
+        self.assertLess(seam_y, inner_y * 1.6)
+        f = V.fbm(96, 160, seed=4)
+        self.assertGreater(np.abs(f[:, 0] - f[:, -1]).mean(), np.abs(np.diff(f, axis=1)).mean() * 1.6)
+
     def test_worley_tiles_without_seam(self):
         import vk_core as V
         d, lab = V.worley(128, 192, 32, seed=2, labels=True)
