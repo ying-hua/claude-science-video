@@ -5,6 +5,14 @@
 A Claude Code skill: give it a topic and it writes Python that renders a complete animated science explainer, with visuals, captions, sound effects, music, cover images, a title and a description.
 Everything renders on your own machine. No AI video model is involved.
 
+<p>
+<img src="docs/examples/pendulum_wave.gif" width="32%" alt="pendulum wave">
+<img src="docs/examples/chaos_game.gif" width="32%" alt="chaos game">
+<img src="docs/examples/german_tank.gif" width="32%" alt="german tank problem">
+</p>
+
+<sub>Clips from finished videos. The full source of these three is in [examples/](examples).</sub>
+
 ![Covers of videos made with this skill](docs/gallery.jpg)
 
 <sub>Every image above is the cover of a video rendered with this skill.</sub>

@@ -5,6 +5,14 @@
 一个 Claude Code skill：给它一个主题，它用 Python 代码把整条科普动画视频做出来，包括画面、字幕、音效、配乐、封面、标题和简介。
 全程在你自己的电脑上渲染，不调用任何 AI 视频生成模型。
 
+<p>
+<img src="docs/examples/pendulum_wave.gif" width="32%" alt="pendulum wave">
+<img src="docs/examples/chaos_game.gif" width="32%" alt="chaos game">
+<img src="docs/examples/german_tank.gif" width="32%" alt="german tank problem">
+</p>
+
+<sub>成片片段，这三期的完整源码在 [examples/](examples)。</sub>
+
 ![用这个 skill 做出来的视频封面](docs/gallery.jpg)
 
 <sub>上图每一张都是用这个 skill 渲染的视频封面。</sub>

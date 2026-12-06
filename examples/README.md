@@ -10,9 +10,13 @@ Three complete short videos as source code. Everything is rendered from code, wi
 | [chaos_game](chaos_game) | 随便乱点为什么画出完美的三角形 / How random dots draw a perfect triangle | 2:53 | 模拟和画面分开：`sim.py` 先算出点，`scenes.py` 再画；音效跟着每个点落下 |
 | [german_tank](german_tank) | 凭坦克编号算出德国造了多少坦克 / Counting tanks from serial numbers | 3:06 | 场景搭建：`world.py` 画战场和坦克，`scenes.py` 讲故事 |
 
-![pendulum_wave](../docs/examples/pendulum_wave.jpg)
-![chaos_game](../docs/examples/chaos_game.jpg)
-![german_tank](../docs/examples/german_tank.jpg)
+<p>
+<img src="../docs/examples/pendulum_wave.gif" width="32%" alt="pendulum_wave">
+<img src="../docs/examples/chaos_game.gif" width="32%" alt="chaos_game">
+<img src="../docs/examples/german_tank.gif" width="32%" alt="german_tank">
+</p>
+
+<sub>成片片段 / Clips from the finished videos</sub>
 
 ## 每个工程里有什么 / What is in each project
 
