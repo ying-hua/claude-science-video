@@ -87,6 +87,8 @@ compatibility: "Requires Python 3.9+ with numpy, scipy, pycairo, opencv-python (
 
 模板 `assets/templates/`：`scenes.py`（分段、字幕、标题、cue、`render_frame`）、`audio.py`（用户 BGM、手写配乐或自动生成配乐，压低音乐、母带处理）。
 
+示例 `examples/`：三期完整短视频的源码（`pendulum_wave`、`chaos_game`、`german_tank`），拿不准分段、字幕和音效时间点、封面脚本怎么写时可以读其中一期的 `scenes.py` / `audio.py` / `cover.py`。只参考结构和工具用法，不要照搬它们的画面风格、配色和叙事。
+
 提示词 `prompts/`：`short-video.md`（2–4 分钟短视频）、`featured-video.md`（5 分钟左右的长片），英文版在 `prompts/en/`，是给 agent 的完整制作要求，用户可以直接复制后改。
 
 ## 省 token 的纪律

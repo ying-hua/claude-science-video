@@ -91,6 +91,8 @@ GPU 那一项在没有 OpenGL 4.3 显卡的机器上会自动跳过，不影响 
 
 想做竖屏视频、换分辨率、指定文件大小，直接在提示词里说就行。
 
+想先确认环境没问题，或者想看一条完整的视频是怎么写的，可以跑 [examples/](examples) 里的示例工程。
+
 ## 配乐：用自己的，或者让它生成
 
 **用自己的音乐**：把文件放进工作目录，在提示词里写上文件名，例如「背景音乐用 bgm.mp3」。Claude 可以先分析这首歌的速度、重拍、安静段和调式，让画面的切换和音效对得上音乐。音乐的版权由你自己负责。
@@ -144,6 +146,7 @@ python vk_music.py --total 180 --style epic --seed 3 --out out/bgm.wav
 | `scripts/vk_finalize.py` | 响度标准化和压制 |
 | `assets/templates/` | 场景和音频的起步模板 |
 | `prompts/` | 短视频和长视频的完整提示词 |
+| [examples/](examples) | 三期完整短视频的源码，可以直接跑出成片 |
 | `references/pitfalls.md` | 踩过的技术坑和解法 |
 | `tests/test_kit.py` | 自测 |
 

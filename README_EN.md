@@ -91,6 +91,8 @@ When it finishes you get:
 
 For a vertical video, another resolution or a target file size, say so in the prompt.
 
+To check your setup, or to see how a complete video is written, run one of the projects in [examples/](examples).
+
 ## Music: bring your own, or have it generated
 
 **Your own track**: put the file in the working folder and name it in the prompt, for example "use bgm.mp3 as background music". Claude can analyse its tempo, hits, quiet sections and key first, so cuts and sound effects line up with the music. Clearing the rights to that track is up to you.
@@ -144,6 +146,7 @@ Used daily on Windows 11. The font fallback for Linux and macOS is implemented b
 | `scripts/vk_finalize.py` | Loudness normalization and encoding |
 | `assets/templates/` | Starter templates for scenes and audio |
 | `prompts/` | Full prompts for short and long videos |
+| [examples/](examples) | Source of three complete short videos that render as they are |
 | `references/pitfalls.md` | Technical pitfalls and their fixes |
 | `tests/test_kit.py` | Self-test |
 

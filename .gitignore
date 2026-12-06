@@ -6,3 +6,5 @@ _tmp/
 *.mp4
 *.wav
 *.mp3
+examples/*/vk_*.py
+examples/*/cache/
