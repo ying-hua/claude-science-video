@@ -157,8 +157,6 @@ Used daily on Windows 11. The font fallback for Linux and macOS is implemented b
 
 **Is it licensed for commercial use?** The code is MIT and the videos you make are yours. Check the licences of any real photos used in a video and of music you supply.
 
-**What about style and storytelling guidance?** This skill is tools only. Storytelling and visual style live in a companion skill, [science-video-aesthetics](https://github.com/ying-hua/skills/tree/main/video-skills/science-video-aesthetics) (in Chinese), which can be installed alongside.
-
 ## License
 
 [MIT](LICENSE)

@@ -157,8 +157,6 @@ python vk_music.py --total 180 --style epic --seed 3 --out out/bgm.wav
 
 **可以商用吗？** 代码是 MIT 许可，做出来的视频归你。视频里用到的真实照片和你自己提供的音乐，需要你自己确认许可。
 
-**想要风格和叙事上的指导？** 这个 skill 只管工具。讲故事和画风的方法在另一个 skill 里：[science-video-aesthetics](https://github.com/ying-hua/skills/tree/main/video-skills/science-video-aesthetics)，可以一起装。
-
 ## 许可
 
 [MIT](LICENSE)
