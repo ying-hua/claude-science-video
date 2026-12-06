@@ -673,6 +673,13 @@ def polyline(ctx, pts, close=True, frac=1.0):
         L -= s
 
 
+def px_to_user(ctx, px):
+    """length of px screen pixels in the current user space (line widths, radii). Rotation-safe: uses the length of
+    the mapped vector, so it stays px under any nesting of scale + rotate (device_to_user_distance(px, 0)[0] alone
+    collapses to ~0 when the context is rotated near 90 degrees and outlines vanish)."""
+    return math.hypot(*ctx.device_to_user_distance(px, 0))
+
+
 def rrect(ctx, x, y, w, h, r):
     ctx.new_sub_path()
     ctx.arc(x + w - r, y + r, r, -TAU / 4, 0)

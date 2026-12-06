@@ -641,6 +641,17 @@ class SansLatinTests(unittest.TestCase):
             V.glyph.cache_clear()
 
 
+class PxToUserTests(unittest.TestCase):
+    def test_rotation_and_scale_safe(self):
+        import cairo, math
+        import vk_core as V
+        c = cairo.Context(cairo.ImageSurface(cairo.FORMAT_RGB24, 8, 8))
+        c.scale(3.0, 3.0)
+        c.rotate(math.pi / 2)
+        self.assertAlmostEqual(V.px_to_user(c, 6.0), 2.0, places=6)
+        self.assertLess(abs(c.device_to_user_distance(6.0, 0)[0]), 1e-6)   # the old recipe collapses
+
+
 class GLTests(unittest.TestCase):
     def test_gl_render_and_nan_guard(self):
         try:
