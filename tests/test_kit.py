@@ -652,6 +652,43 @@ class PxToUserTests(unittest.TestCase):
         self.assertLess(abs(c.device_to_user_distance(6.0, 0)[0]), 1e-6)   # the old recipe collapses
 
 
+class MusicTests(unittest.TestCase):
+    def test_compose_length_level_and_determinism(self):
+        import vk_audio as A, vk_music as M
+        for style in M.STYLES:
+            x = M.compose(9.0, style, seed=2, arc=[(0, 1.0), (9, 1.0)])
+            self.assertEqual(x.shape, (int(9.0 * A.SR) + A.SR, 2), style)
+            self.assertTrue(np.isfinite(x).all(), style)
+            self.assertAlmostEqual(np.abs(x).max(), 0.8, places=3, msg=style)
+            self.assertEqual(np.abs(x[int(9.0 * A.SR):]).max(), 0.0, style)        # nothing past the end
+            self.assertLess(np.abs(x[int(8.99 * A.SR)]).max(), 0.01, style)        # faded out, no click
+        a, b = M.compose(6.0, 'wonder', seed=5), M.compose(6.0, 'wonder', seed=5)
+        self.assertTrue(np.array_equal(a, b))
+        self.assertFalse(np.array_equal(a, M.compose(6.0, 'wonder', seed=6, arc=[(0, 1.0), (6, 1.0)])))
+
+    def test_arc_gates_layers_and_scale_notes(self):
+        import vk_audio as A, vk_music as M
+        lo = M.compose(8.0, 'drive', seed=1, arc=[(0, 0.1), (8, 0.1)])
+        hi = M.compose(8.0, 'drive', seed=1, arc=[(0, 1.0), (8, 1.0)])
+        top = lambda x: np.sqrt((A.filt(x[:, 0], 'high', 4000) ** 2).mean()) / np.sqrt((x[:, 0] ** 2).mean())
+        self.assertGreater(top(hi), 4 * top(lo))                 # hats and snares only at high energy
+        self.assertEqual(M.scale_notes('wonder')[:5], [62, 64, 66, 69, 71])        # D major pentatonic
+        self.assertEqual(M.scale_notes('wonder', root=48)[:5], [60, 62, 64, 67, 69])
+
+    def test_template_audio_generates_music_without_a_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            for f in list(SCRIPTS.glob('*.py')) + list(TEMPLATES.glob('*.py')):
+                shutil.copy(f, d)
+            src = ['TOTAL = 4.0', 'def all_cues():', '    return [(1.0, "pop", 0.5, 0.0)]', '']
+            Path(d, 'scenes.py').write_text(chr(10).join(src), encoding='utf-8')
+            env = dict(os.environ, PYTHONIOENCODING='utf-8')
+            subprocess.run([sys.executable, 'audio.py'], cwd=d, env=env, check=True, capture_output=True, text=True)
+            from scipy.io import wavfile
+            sr, x = wavfile.read(os.path.join(d, 'out', 'soundtrack.wav'))
+            self.assertEqual(len(x), 4 * sr)
+            self.assertGreater(np.abs(x[sr // 2:sr]).max(), 1000)   # music is there before the first SFX cue
+
+
 class GLTests(unittest.TestCase):
     def test_gl_render_and_nan_guard(self):
         try:
