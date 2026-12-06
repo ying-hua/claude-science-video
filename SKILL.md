@@ -1,6 +1,6 @@
 ---
 name: science-video-kit
-description: 程序化制作中文讲解 / 科普视频的 Python 工具箱：cairo/numpy 2D 画布与相机、中英混排字幕、泛光/颗粒后期、moderngl GPU 渲染框架、可续渲的并行分段渲染与联系表、BGM 结构分析、音效与乐器合成库、不看图的数值质检（闪帧/黑块/电平）、响度标准化的上传压制。只提供工具和用法，不含创意、风格或叙事建议。适用于需要用代码渲染视频画面和声音的项目。
+description: 程序化制作中文讲解 / 科普视频的 Python 工具箱：cairo/numpy 2D 画布与相机、中英混排字幕、泛光/颗粒后期、moderngl GPU 渲染框架、可续渲的并行分段渲染与联系表、BGM 结构分析、按时长自动生成配乐、音效与乐器合成库、不看图的数值质检（闪帧/黑块/电平）、响度标准化的上传压制。只提供工具和用法，不含创意、风格或叙事建议。适用于需要用代码渲染视频画面和声音的项目。
 compatibility: "Requires Python 3.9+ with numpy, scipy, pycairo, opencv-python (cv2) and Pillow; ffmpeg and ffprobe on PATH. GPU path additionally needs moderngl and an OpenGL 4.3 capable GPU. Fonts default to Windows paths (Noto Serif/Sans SC, Georgia) and fall back to fc-match / common CJK fonts on Linux and macOS; set fonts per project with vk_core.set_fonts."
 ---
 
@@ -10,12 +10,14 @@ compatibility: "Requires Python 3.9+ with numpy, scipy, pycairo, opencv-python (
 
 技术上的已知问题见 `references/pitfalls.md`。
 
+用户只给了一个主题、没有提别的要求时，按 `prompts/short-video.md` 里的默认要求做（要 5 分钟左右的长片用 `prompts/featured-video.md`）。用户自己提的要求优先于这两份提示词。
+
 ## 使用前需提供什么
 
 - 要做的视频内容（场景代码由 agent 按用户需求编写）。
-- **可选：BGM 文件**的本地路径。
+- **可选：BGM 文件**的本地路径。没有也行：`vk_music.py` 会生成一条和成片等长的配乐。
 - **可选**：分辨率（默认 1920×1080）、目标文件大小（默认约 130 MB）、视频工作区目录。
-- 本 skill **不附带任何素材**。渲染结果和 BGM 都留在用户本地，不要放进本仓库。
+- 本 skill **不附带任何素材**。渲染结果和用户的 BGM 都留在用户本地，不要放进本仓库。
 
 ## 用法
 
@@ -40,13 +42,17 @@ compatibility: "Requires Python 3.9+ with numpy, scipy, pycairo, opencv-python (
 - 长时间渲染放后台，用 `tail` 轮询日志。
 
 **4. 音频**
-- 模板 `audio.py`：按场景 cue 渲染音效，叠加外部 BGM 或自写配乐，压低音乐（`duck`），需要时用 `level` 拉平长片的动态，母带处理。
-- BGM 的安静段 / 重拍想对准某个画面：用 `vk_bgm.py` 的 QUIET / HITS 算出偏移，`load_bgm(path, total, offset=...)`；局部压低音乐用 `automate`（放在 `level` 之后）。`python audio.py` 生成 `out/soundtrack.wav`。
+- 模板 `audio.py`：按场景 cue 渲染音效，叠加配乐，压低音乐（`duck`），需要时用 `level` 拉平长片的动态，母带处理。
+- 配乐有三种来源，模板里按这个顺序取：
+  1. **用户的 BGM 文件**：`BGM = '路径'`。
+  2. **手写配乐**：`SCORE = True`，在 `score(bus)` 里用 `vk_audio` 的乐器自己写。
+  3. **自动生成**（默认）：`MUSIC = dict(style='wonder', seed=1)`，由 `vk_music.compose` 生成，长度正好等于 `TOTAL`。`python vk_music.py --list` 列出风格（`wonder` / `calm` / `drive` / `epic` / `playful` / `retro`）；换 `seed` 换一版旋律；`ARC = [(秒, 0~1), ...]` 是能量曲线，能量升高时依次加入琶音、低音、鼓、主旋律，把 1.0 放在高潮画面下、把低谷放在安静的顿悟处。`scale_notes(style)` 给出这条配乐调内的五声音阶 MIDI 音符，有音高的音效从中取音。也可以先单独试听：`python vk_music.py --total 180 --style epic --seed 3 --out out/bgm.wav`。
+- 用户 BGM 的安静段 / 重拍想对准某个画面：用 `vk_bgm.py` 的 QUIET / HITS 算出偏移，`load_bgm(path, total, offset=...)`；局部压低音乐用 `automate`（放在 `level` 之后）。`python audio.py` 生成 `out/soundtrack.wav`。
 
 **5. 质检与压制**
 - `python vk_scan.py spikes out/chunks/*.mp4`：报告闪帧、NaN 黑块等可疑帧。
 - `python vk_scan.py whine <音效总线.wav>`：查持续的刺耳高音（单独导出音效/配乐总线来查，外部歌曲本身可能触发）。
-- `python vk_scan.py ring <音效总线.wav>`：查 400 Hz 以上同一音高持续 0.8 秒以上的拖长音（钟声、马林巴的长尾和混响、合唱/铺底嗡鸣），只算比全片最响处低 40 dB 以内的，听不见的残余不报。
+- `python vk_scan.py ring <音效总线.wav>`：查 400 Hz 以上同一音高持续 0.8 秒以上的拖长音（钟声、马林巴的长尾和混响、合唱/铺底嗡鸣），只算比全片最响处低 40 dB 以内的，听不见的残余不报。查的是音效总线；配乐里旋律连着重复同一个音也会被报出来，那不算问题。
 - `python vk_scan.py levels out/soundtrack.wav`：音频逐秒 RMS/峰值（dBFS），并列出比最响处低 30 dB 以上的秒；传视频文件则给出逐秒平均亮度。
 - `python vk_finalize.py --out out/<name>.mp4`：loudnorm −14 LUFS + 两遍 x264，压到 `--mb` 指定大小。
 - `python vk_scan.py sheet <成片> 5,40,90 [out.png]`：从成片指定时刻抽帧拼图。
@@ -64,12 +70,15 @@ compatibility: "Requires Python 3.9+ with numpy, scipy, pycairo, opencv-python (
 | `vk_gl.py` | 无头 moderngl 框架：抖动多采样累积 + 快门运动模糊，带 NaN/Inf 保护的 resolve，mip 泛光，ACES，调色，分条渲染防 TDR，`look_at`，`project`（3D 坐标转屏幕坐标，用于贴标签）。着色器约定见文件头注释 |
 | `vk_render.py` | `sheet` 联系表 · `render` 并行可续渲分段（`--from/--to` 只重渲某个时间段）· `concat` |
 | `vk_audio.py` | 约 35 种音效；乐器 `fm_bell`、`pluck`（Karplus-Strong，音高有几音分误差）、`pluck_exact` / `organ` / `additive`（加法合成，音高精确，适合音程、拍音演示）、`square`/`tri`（无混叠的芯片音乐方波、三角波）、`choir`（共振峰元音合唱垫）、`supersaw`、`pad`、`kick/snare/hat`、`marimba`、`epiano`、`sub`；`reverb`、`echo`、`pingpong`、`Bus`、`render_cues`、`click_rain`（一个事件一声）、`sparkle(lo=, hi=)`（闪光点缀，可压到 2.6 kHz 以下更柔和）、`fade_io`（持续性音效两端的正弦淡入淡出）、`load_bgm`（`offset=` 跳过开头若干秒，把 BGM 的段落挪到想要的画面下）、`automate`（按时间段写音量自动化，如某句台词处把音乐压低 13 dB 再拉回）、`duck`、`level`（慢速电平拉平，缩小安静段与高潮的差距）、`movavg`、`master` |
+| `vk_music.py` | 配乐生成：`compose(total, style, seed, bpm=, root=, prog=, arc=)` 返回和 `load_bgm` 同形状的立体声数组，长度正好是 `total` 秒，结尾落在主和弦并淡出；6 种风格，`arc` 能量曲线控制各层进出，同样的参数每次结果相同；`scale_notes` 给调内五声音阶；命令行可直接导出 wav |
 | `vk_bgm.py` | BGM 结构分析：速度、逐秒电平、HITS / QUIET / SILENCES、`key_of` 调式估计（Krumhansl 音级轮廓，给出五声音阶 MIDI 音符） |
 | `vk_scan.py` | `spikes`（闪帧、NaN 黑块）、`levels`（音频 dBFS / 视频亮度）、`whine`（持续数秒、频率不变的 2.5 kHz 以上窄带尖音）、`ring`（400 Hz 以上同一音高拖 0.8 秒以上的长尾 / 嗡鸣）、成片抽帧 `sheet` |
 | `vk_spectral.py` | 光与色觉数学（300–730 nm，含紫外）：`wavelength_rgb` 画彩虹/光谱用的波长→sRGB，CIE 1931 配色函数解析拟合 `cmf`、日光 `daylight`、反射光谱→XYZ→sRGB（`spectrum_xyz`/`xyz_to_linear`/`linear_to_srgb`），Govardovskii 视蛋白模板 `opsin(λmax)` 和 `catches`（任意动物感光细胞的量子捕获，白点归一），`simulate_dichromat`（红/绿色盲模拟），`g`/`sig` 搭反射光谱 |
 | `vk_finalize.py` | loudnorm 响度标准化 + 两遍 x264，压到 `--mb` 指定的大小 |
 
-模板 `assets/templates/`：`scenes.py`（分段、字幕、标题、cue、`render_frame`）、`audio.py`（外部 BGM 或自写配乐、压低音乐、母带处理）。
+模板 `assets/templates/`：`scenes.py`（分段、字幕、标题、cue、`render_frame`）、`audio.py`（用户 BGM、手写配乐或自动生成配乐，压低音乐、母带处理）。
+
+提示词 `prompts/`：`short-video.md`（2–4 分钟短视频）、`featured-video.md`（5 分钟左右的长片），是给 agent 的完整制作要求，用户可以直接复制后改。
 
 ## 省 token 的纪律
 

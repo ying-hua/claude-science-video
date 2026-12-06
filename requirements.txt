@@ -1,0 +1,9 @@
+numpy
+scipy
+pycairo
+opencv-python
+Pillow
+# optional: formulas typeset with vk_core.add_math
+matplotlib
+# optional: GPU rendering with vk_gl (needs an OpenGL 4.3 capable GPU)
+moderngl
