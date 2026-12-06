@@ -1,6 +1,6 @@
 ---
 name: science-video-kit
-description: 程序化制作中文讲解 / 科普视频的 Python 工具箱：cairo/numpy 2D 画布与相机、中英混排字幕、泛光/颗粒后期、moderngl GPU 渲染框架、可续渲的并行分段渲染与联系表、BGM 结构分析、按时长自动生成配乐、音效与乐器合成库、不看图的数值质检（闪帧/黑块/电平）、响度标准化的上传压制。只提供工具和用法，不含创意、风格或叙事建议。适用于需要用代码渲染视频画面和声音的项目。
+description: 程序化制作讲解 / 科普视频（中文或英文）的 Python 工具箱：cairo/numpy 2D 画布与相机、中英混排字幕、泛光/颗粒后期、moderngl GPU 渲染框架、可续渲的并行分段渲染与联系表、BGM 结构分析、按时长自动生成配乐、音效与乐器合成库、不看图的数值质检（闪帧/黑块/电平）、响度标准化的上传压制。只提供工具和用法，不含创意、风格或叙事建议。适用于需要用代码渲染视频画面和声音的项目。Python toolkit for making animated explainer / science videos from code, in Chinese or English - 2D and GPU canvas, captions, post effects, resumable parallel rendering, sound effects, generated or supplied music, numeric QA, loudness-normalized upload encode. Use it when asked to make a science or explainer video by rendering frames and audio with code.
 compatibility: "Requires Python 3.9+ with numpy, scipy, pycairo, opencv-python (cv2) and Pillow; ffmpeg and ffprobe on PATH. GPU path additionally needs moderngl and an OpenGL 4.3 capable GPU. Fonts default to Windows paths (Noto Serif/Sans SC, Georgia) and fall back to fc-match / common CJK fonts on Linux and macOS; set fonts per project with vk_core.set_fonts."
 ---
 
@@ -10,7 +10,16 @@ compatibility: "Requires Python 3.9+ with numpy, scipy, pycairo, opencv-python (
 
 技术上的已知问题见 `references/pitfalls.md`。
 
-用户只给了一个主题、没有提别的要求时，按 `prompts/short-video.md` 里的默认要求做（要 5 分钟左右的长片用 `prompts/featured-video.md`）。用户自己提的要求优先于这两份提示词。
+**语言**：字幕、画面文字、标题和简介用用户提需求时的语言（用中文提就出中文，用英文提就出英文）；用户指定了语言就按指定的。
+
+用户只给了一个主题、没有提别的要求时，按默认提示词做，用户自己提的要求优先：
+
+| | 中文 | English |
+|---|---|---|
+| 2–4 分钟短视频 | `prompts/short-video.md` | `prompts/en/short-video.md` |
+| 5 分钟左右的长片 | `prompts/featured-video.md` | `prompts/en/featured-video.md` |
+
+两种语言的提示词不是互译：封面尺寸和避让区、标题长度、话题标签按各自常用的平台写（中文版按抖音、B 站，英文版按 YouTube、TikTok）。
 
 ## 使用前需提供什么
 
@@ -78,7 +87,7 @@ compatibility: "Requires Python 3.9+ with numpy, scipy, pycairo, opencv-python (
 
 模板 `assets/templates/`：`scenes.py`（分段、字幕、标题、cue、`render_frame`）、`audio.py`（用户 BGM、手写配乐或自动生成配乐，压低音乐、母带处理）。
 
-提示词 `prompts/`：`short-video.md`（2–4 分钟短视频）、`featured-video.md`（5 分钟左右的长片），是给 agent 的完整制作要求，用户可以直接复制后改。
+提示词 `prompts/`：`short-video.md`（2–4 分钟短视频）、`featured-video.md`（5 分钟左右的长片），英文版在 `prompts/en/`，是给 agent 的完整制作要求，用户可以直接复制后改。
 
 ## 省 token 的纪律
 

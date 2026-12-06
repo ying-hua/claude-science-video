@@ -70,10 +70,10 @@ GPU 那一项在没有 OpenGL 4.3 显卡的机器上会自动跳过，不影响 
 
 只给主题时，Claude 会按 [prompts/short-video.md](prompts/short-video.md) 里的默认要求来做。想自己把控细节，就把提示词整段复制出来，改完再发：
 
-| 提示词 | 用途 |
-|---|---|
-| [prompts/short-video.md](prompts/short-video.md) | 2–4 分钟的短视频 |
-| [prompts/featured-video.md](prompts/featured-video.md) | 5 分钟左右的精品长片，可以附上你想好的开场、分幕和名场面 |
+| 用途 | 中文 | English |
+|---|---|---|
+| 2–4 分钟的短视频 | [short-video.md](prompts/short-video.md) | [en/short-video.md](prompts/en/short-video.md) |
+| 5 分钟左右的精品长片，可以附上你想好的开场、分幕和名场面 | [featured-video.md](prompts/featured-video.md) | [en/featured-video.md](prompts/en/featured-video.md) |
 
 这两份提示词是从我每天做视频实际在用的提示词整理出来的，里面写了开头怎么抓人、字幕怎么写得像人话、音效的禁忌、封面避开平台角标的位置、标题字数限制等。
 
@@ -153,7 +153,7 @@ python vk_music.py --total 180 --style epic --seed 3 --out out/bgm.wav
 
 **哪里不满意怎么改？** 直接告诉 Claude 时间点和问题，比如「1 分 20 秒那段字幕太快」。它只会重渲那几秒，不用整片重来。
 
-**能做英文视频吗？** 能。文字排版支持中英混排，把提示词里的语言要求改掉就行。
+**能做英文视频吗？** 能。你用哪种语言提需求，字幕、标题和简介就用哪种语言；也可以直接说「做成英文的」。英文版提示词在 `prompts/en/`，封面和标题规则是按 YouTube、TikTok 写的。
 
 **可以商用吗？** 代码是 MIT 许可，做出来的视频归你。视频里用到的真实照片和你自己提供的音乐，需要你自己确认许可。
 

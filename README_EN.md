@@ -65,28 +65,26 @@ The GPU test is skipped on machines without an OpenGL 4.3 GPU. 2D videos are una
 Create an empty folder, open Claude Code in it, and say:
 
 ```
-Use science-video-kit to make a short science video in English. Topic: why a football has 32 panels
+Use science-video-kit to make a short science video. Topic: why a football has 32 panels
 ```
 
-With only a topic, Claude follows the default brief in [prompts/short-video.md](prompts/short-video.md). To control the details, copy a prompt, edit it and send it:
+With only a topic, Claude follows the default brief in [prompts/en/short-video.md](prompts/en/short-video.md). To control the details, copy a prompt, edit it and send it:
 
-| Prompt | For |
-|---|---|
-| [prompts/short-video.md](prompts/short-video.md) | A 2–4 minute short |
-| [prompts/featured-video.md](prompts/featured-video.md) | A polished video of about 5 minutes; you can attach your own hook, acts and key scenes |
+| For | English | 中文 |
+|---|---|---|
+| A 2–4 minute short | [en/short-video.md](prompts/en/short-video.md) | [short-video.md](prompts/short-video.md) |
+| A polished video of about 5 minutes; you can attach your own hook, acts and key scenes | [en/featured-video.md](prompts/en/featured-video.md) | [featured-video.md](prompts/featured-video.md) |
 
-Both prompts are adapted from the ones I use to make a video every day. They cover how to open, how to write captions that sound spoken, which sounds to avoid, where cover text must not go, and title length limits.
+The prompts are adapted from the ones I use to make a video every day. They cover how to open, how to write captions that sound spoken, which sounds to avoid, where thumbnail text must not go, and title length.
 
-The prompts and `SKILL.md` are written in Chinese. Claude reads them fine either way; state the language you want the video in, as in the example above.
+Captions, on-screen text, the title and the description come out in the language you ask in. The English prompts follow YouTube and TikTok conventions for thumbnails and titles; the Chinese ones follow Douyin and Bilibili. `SKILL.md` itself is written in Chinese, which Claude reads without trouble.
 
 When it finishes you get:
 
 ```
 <project>/out/
 ├── <name>.mp4        the video
-├── cover_3x4.png     portrait cover
-├── cover_4x3.png     landscape cover
-├── cover_16x9.png    widescreen cover
+├── cover_16x9.png    thumbnail (plus cover_9x16.png for a vertical video)
 ├── title.txt         title and description
 └── script.md         full script
 ```
